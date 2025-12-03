@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأساتذة - معهد عرسال الفني</title>
+    <style>
+        :root { --primary-color: #007bff; --secondary-color: #f8f9fa; --text-color: #343a40; --border-color: #dee2e6; --success-color: #28a745; --danger-color: #dc3545; --light-gray: #e9ecef; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--secondary-color); color: var(--text-color); margin: 0; padding: 2rem; }
+        
+        /* --- Main Content Container --- */
+        .container { 
+            max-width: 800px; 
+            margin: auto; 
+            background: #fff; 
+            padding: 2rem; 
+            border-radius: 8px; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.1); 
+            display: none; /* Hide content by default */
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem; }
+        .header h1 { margin: 0; color: var(--primary-color); }
+        .btn { display: inline-block; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; text-align: center; transition: background-color 0.3s; }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-success { background-color: var(--success-color); }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn:hover { opacity: 0.9; }
+        .add-teacher-form { display: flex; gap: 1rem; margin-bottom: 2rem; align-items: flex-end; }
+        .form-group { flex-grow: 1; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; }
+        .table-container { overflow-x: auto; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        .table th { background-color: var(--light-gray); font-weight: bold; }
+        .table tbody tr:hover { background-color: var(--secondary-color); }
+        .message { padding: 1rem; margin-bottom: 1rem; border-radius: 4px; text-align: center; }
+        .message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info-text { color: #6c757d; font-style: italic; text-align: center; margin-bottom: 1rem; }
+        footer { text-align: center; margin-top: 2rem; padding: 1rem; color: #6c757d; font-size: 0.9rem; border-top: 1px solid var(--border-color); }
+
+        /* --- Password Protection Overlay --- */
+        .password-overlay {
+            position: fixed; /* Sit on top of page content */
+            display: flex; /* Visible by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000; /* Ensure it's on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.6); /* Black background with opacity */
+        }
+        .overlay-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .overlay-content h2 { margin-top: 0; color: var(--primary-color); }
+        .overlay-content .form-group { margin-bottom: 1.5rem; }
+        .overlay-content .btn { width: 100%; }
+    </style>
+</head>
+<body>
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay" class="password-overlay">
+        <div class="overlay-content">
+            <h2>صفحة محمية</h2>
+            <p>يرجى إدخال كلمة المرور للوصول إلى صفحة إدارة الأساتذة.</p>
+            <form id="password-form">
+                <div class="form-group">
+                    <input type="password" id="password-input" placeholder="كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn btn-primary">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main content is hidden by default -->
+    <div class="container">
+        <div class="header">
+            <h1>إدارة الأساتذة</h1>
+            <a href="dashboard.html" class="btn btn-primary">العودة إلى لوحة التحكم</a>
+        </div>
+
+        <div id="message" class="message" style="display: none;"></div>
+
+        <div class="add-teacher-form">
+            <div class="form-group">
+                <label for="teacherName">اسم الأستاذ</label>
+                <input type="text" id="teacherName" placeholder="مثال: عمر خالد" required>
+            </div>
+            <div class="form-group">
+                <label for="teacherCode">كود الأستاذ</label>
+                <input type="text" id="teacherCode" placeholder="مثال: TCH005" required>
+            </div>
+            <button id="addTeacherBtn" class="btn btn-success">إضافة أستاذ</button>
+        </div>
+
+        <h2>الأساتذة الحاليون</h2>
+        <p class="info-text">ملاحظة: إضافة أستاذ تتطلب تسجيل الدخول، وحذف أستاذ يتطلب كلمة المرور.</p>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الكود</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="teacherTableBody">
+                    <!-- Teacher rows will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+        <footer>
+            <p>Created by Mohammad Abdo Houjairi</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Password Protection Logic ---
+        const MANAGE_PASSWORD = 'Admin2025@';
+        const passwordOverlay = document.getElementById('password-overlay');
+        const passwordForm = document.getElementById('password-form');
+        const passwordInput = document.getElementById('password-input');
+        const mainContent = document.querySelector('.container');
+
+        function checkAuthentication() {
+            // Check if user is already authenticated in this session
+            if (sessionStorage.getItem('isAuthenticated') === 'true') {
+                passwordOverlay.style.display = 'none';
+                mainContent.style.display = 'block'; // Show content
+            }
+        }
+
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (passwordInput.value === MANAGE_PASSWORD) {
+                sessionStorage.setItem('isAuthenticated', 'true');
+                mainContent.style.display = 'block'; // Show content
+                passwordOverlay.style.display = 'none';
+            } else {
+                alert('كلمة مرور غير صحيحة. يرجى المحاولة مرة أخرى.');
+                passwordInput.value = '';
+            }
+        });
+
+        // --- Central Data Management ---
+        // *** CORRECTED KEYS ***
+        const TEACHERS_KEY = 'mihanye_teachers';
+        
+        function getTeachers() {
+            const data = localStorage.getItem(TEACHERS_KEY);
+            return data ? JSON.parse(data) : [
+                { id: 1, name: 'أحمد علي', code: 'TCH001' }, { id: 2, name: 'سارة خالد', code: 'TCH002' },
+                { id: 3, name: 'محمد سالم', code: 'TCH003' }, { id: 4, name: 'فاطمة حسن', code: 'TCH004' },
+            ];
+        }
+
+        function saveTeachers(teachers) {
+            localStorage.setItem(TEACHERS_KEY, JSON.stringify(teachers));
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 3000);
+        }
+
+        function renderTeachersTable() {
+            const teachers = getTeachers();
+            const tableBody = document.getElementById('teacherTableBody');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            teachers.forEach(teacher => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${teacher.name}</td>
+                    <td>${teacher.code}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteTeacher(${teacher.id})" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">حذف</button>
+                    </td>
+                `;
+            });
+        }
+        
+        function addTeacher() {
+            const nameInput = document.getElementById('teacherName');
+            const codeInput = document.getElementById('teacherCode');
+            const name = nameInput.value.trim();
+            const code = codeInput.value.trim().toUpperCase();
+
+            if (!name || !code) {
+                showMessage('يرجى ملء حقل الاسم والكود.', 'error');
+                return;
+            }
+
+            const teachers = getTeachers();
+            
+            if (teachers.some(t => t.code === code)) {
+                showMessage('هذا الكود موجود بالفعل. يرجى استخدام كود آخر.', 'error');
+                return;
+            }
+
+            const newTeacher = {
+                id: Date.now(),
+                name: name,
+                code: code
+            };
+
+            teachers.push(newTeacher);
+            saveTeachers(teachers);
+            renderTeachersTable();
+
+            nameInput.value = '';
+            codeInput.value = '';
+            
+            showMessage(`تمت إضافة الأستاذ "${name}" بنجاح!`, 'success');
+        }
+
+        function deleteTeacher(id) {
+            // --- NEW: Ask for password before proceeding ---
+            const password = prompt("أدخل كلمة المرور لحذف هذا الأستاذ:");
+            if (password !== MANAGE_PASSWORD) {
+                showMessage('كلمة مرور غير صحيحة. تم إلغاء الإجراء.', 'error');
+                return; // Stop the function if password is wrong
+            }
+
+            // If password is correct, ask for final confirmation
+            if (confirm('هل أنت متأكد أنك تريد حذف هذا الأستاذ؟ ستبقى سجلات الحضور الخاصة به ولكن ستظهر كـ "غير معروف".')) {
+                let teachers = getTeachers();
+                const teacherToDelete = teachers.find(t => t.id === id);
+                teachers = teachers.filter(t => t.id !== id);
+                saveTeachers(teachers);
+                renderTeachersTable();
+                showMessage(`تم حذف الأستاذ "${teacherToDelete.name}" بنجاح.`, 'success');
+            }
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthentication(); // Run this first to check auth status
+            renderTeachersTable(); // Render table after auth check
+            document.getElementById('addTeacherBtn').addEventListener('click', addTeacher);
+        });
+    </script>
+</body>
+</html>

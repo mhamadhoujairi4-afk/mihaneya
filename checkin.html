@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحضور والانصراف - معهد عرسال الفني</title>
+    <style>
+        :root { --primary-color: #007bff; --secondary-color: #f8f9fa; --text-color: #343a40; --border-color: #dee2e6; --success-color: #28a745; --danger-color: #dc3545; --light-gray: #e9ecef; --warning-color: #ffc107; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--secondary-color); color: var(--text-color); margin: 0; padding: 1rem; }
+        
+        /* Main Page Title */
+        .main-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .main-header h1 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .main-container { display: flex; justify-content: center; align-items: flex-start; min-height: calc(100vh - 120px); gap: 2rem; }
+        .attendance-container { display: flex; gap: 2rem; width: 100%; max-width: 900px; }
+        .section { flex: 1; background-color: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); text-align: center; display: flex; flex-direction: column; }
+        .header { display: flex; justify-content: center; align-items: center; border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .header h1 { margin: 0; color: var(--primary-color); font-size: 1.8rem; }
+        .section h2 { margin: 0 0 1.5rem 0; color: var(--text-color); }
+        .form-group { margin-bottom: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; font-size: 1.1rem; text-align: center; }
+        .btn { display: inline-block; width: 100%; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; color: #fff; font-size: 1.2rem; cursor: pointer; text-decoration: none; text-align: center; transition: background-color 0.3s; }
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:hover { background-color: #218838; }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover { background-color: #0056b3; }
+        .message { padding: 1rem; margin-top: 1rem; border-radius: 4px; text-align: center; }
+        .message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .message.warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container { align-items: center; }
+            .attendance-container { flex-direction: column; max-width: 500px; }
+            .main-header h1 { font-size: 2.5rem; }
+        }
+        footer { text-align: center; margin-top: 2rem; padding: 1rem; color: #6c757d; font-size: 0.9rem; border-top: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+    <!-- New Main Header -->
+    <div class="main-header">
+        <h1>معهد عرسال الفني</h1>
+    </div>
+
+    <div class="main-container">
+        <div class="attendance-container">
+            <!-- Check-In Section -->
+            <div class="section">
+                <div class="header">
+                    <h1>معهد عرسال الفني</h1>
+                </div>
+                <h2>تسجيل الدخول</h2>
+                <form id="checkInForm">
+                    <div class="form-group">
+                        <input type="text" id="codeInputIn" placeholder="أدخل الكود الخاص بك" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">دخول</button>
+                </form>
+                <div id="messageIn" class="message" style="display: none;"></div>
+            </div>
+
+            <!-- Check-Out Section -->
+            <div class="section">
+                <div class="header">
+                    <h1>معهد عرسال الفني</h1>
+                </div>
+                <h2>تسجيل الخروج</h2>
+                <form id="checkOutForm">
+                    <div class="form-group">
+                        <input type="text" id="codeInputOut" placeholder="أدخل الكود الخاص بك" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">خروج</button>
+                </form>
+                <div id="messageOut" class="message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>Created by Mohammad Abdo Houjairi</p>
+    </footer>
+
+    <script>
+        // --- Central Data Management ---
+        // *** UPDATED KEYS ***
+        const TEACHERS_KEY = 'mihanye_teachers';
+        const RECORDS_KEY = 'mihanye_records';
+
+        function getTeachers() {
+            const data = localStorage.getItem(TEACHERS_KEY);
+            return data ? JSON.parse(data) : [
+                { id: 1, name: 'أحمد علي', code: 'TCH001' }, { id: 2, name: 'سارة خالد', code: 'TCH002' },
+                { id: 3, name: 'محمد سالم', code: 'TCH003' }, { id: 4, name: 'فاطمة حسن', code: 'TCH004' },
+            ];
+        }
+
+        function getRecords() {
+            const data = localStorage.getItem(RECORDS_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveRecords(records) {
+            localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+        }
+        
+        function showMessage(elementId, text, type) {
+            const messageDiv = document.getElementById(elementId);
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 5000);
+        }
+
+        function handleCheckIn(code) {
+            const teachers = getTeachers();
+            const teacher = teachers.find(t => t.code === code);
+
+            if (!teacher) {
+                showMessage('messageIn', 'كود غير صحيح. يرجى المحاولة مرة أخرى.', 'error');
+                return;
+            }
+
+            const records = getRecords();
+            const now = new Date(); // Using local computer time ONLY
+            const today = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0];
+
+            const existingRecord = records.find(record => 
+                record.teacherId === teacher.id && record.date === today
+            );
+
+            if (existingRecord) {
+                showMessage('messageIn', `لقد قمت بتسجيل الدخول بالفعل اليوم، ${teacher.name}.`, 'warning');
+            } else {
+                const newRecord = { 
+                    teacherId: teacher.id, 
+                    date: today, 
+                    checkIn: timeStr, 
+                    checkOut: null 
+                };
+                records.push(newRecord);
+                saveRecords(records);
+                showMessage('messageIn', `مرحباً ${teacher.name}! تم تسجيل الدخول بنجاح الساعة ${timeStr}.`, 'success');
+            }
+        }
+
+        function handleCheckOut(code) {
+            const teachers = getTeachers();
+            const teacher = teachers.find(t => t.code === code);
+
+            if (!teacher) {
+                showMessage('messageOut', 'كود غير صحيح. يرجى المحاولة مرة أخرى.', 'error');
+                return;
+            }
+
+            const records = getRecords();
+            const now = new Date(); // Using local computer time ONLY
+            const today = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0];
+
+            const existingRecordIndex = records.findIndex(record => 
+                record.teacherId === teacher.id && record.date === today
+            );
+
+            if (existingRecordIndex === -1) {
+                showMessage('messageOut', 'يجب تسجيل الدخول أولاً.', 'error');
+            } else {
+                const existingRecord = records[existingRecordIndex];
+                if (existingRecord.checkOut === null) {
+                    existingRecord.checkOut = timeStr;
+                    records[existingRecordIndex] = existingRecord;
+                    saveRecords(records);
+                    showMessage('messageOut', `وداعاً ${teacher.name}! تم تسجيل الخروج بنجاح الساعة ${timeStr}.`, 'success');
+                } else {
+                    showMessage('messageOut', `لقد قمت بتسجيل الخروج بالفعل اليوم، ${teacher.name}.`, 'warning');
+                }
+            }
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkInForm = document.getElementById('checkInForm');
+            const checkOutForm = document.getElementById('checkOutForm');
+
+            checkInForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const code = document.getElementById('codeInputIn').value.trim().toUpperCase();
+                if (code) { 
+                    handleCheckIn(code); 
+                    document.getElementById('codeInputIn').value = '';
+                }
+            });
+
+            checkOutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const code = document.getElementById('codeInputOut').value.trim().toUpperCase();
+                if (code) { 
+                    handleCheckOut(code); 
+                    document.getElementById('codeInputOut').value = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

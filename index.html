@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOGIN | معهد عرسال الفني </title>
+    <style>
+        :root { --primary-color: #007bff; --secondary-color: #f8f9fa; --text-color: #343a40; --border-color: #dee2e6; --success-color: #28a745; --danger-color: #dc3545; --light-gray: #e9ecef; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--secondary-color); color: var(--text-color); margin: 0; }
+        
+        /* New wrapper to center content and footer */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .container { width: 90%; max-width: 400px; background-color: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        .header { display: flex; justify-content: center; align-items: center; border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem; }
+        .header h1 { margin: 0; color: var(--primary-color); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; }
+        .btn { display: inline-block; width: 100%; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; text-align: center; transition: background-color 0.3s; }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover { background-color: #0056b3; }
+
+        /* Footer Styles */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="header">
+                <h1>معهد عرسال الفني</h1>
+            </div>
+            <h2 style="text-align: center;">تسجيل دخول</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p style="margin-top: 1rem; color: #6c757d; text-align: center;">
+
+        <footer>
+            <p>Created by Mohammad Abdo Houjairi</p>
+        </footer>
+    </div>
+
+    <script>
+        const ADMIN_CREDENTIALS = { username: 'admin', password: 'Admin2025@' };
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                // Set authentication flag
+                sessionStorage.setItem('isAuthenticated', 'true');
+                // Redirect to dashboard, replacing the login page in history
+                window.location.replace('dashboard.html');
+            } else {
+                alert('Invalid username or password!');
+            }
+        });
+    </script>
+</body>
+</html>
